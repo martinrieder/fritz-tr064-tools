@@ -14,8 +14,11 @@
 #   FRITZ_PASS   Passwort dieses Benutzers           (Pflicht, ausser bei FRITZ_NETRC)
 #
 # Alternative Authentifizierung ueber Netrc-Datei:
-#   FRITZ_NETRC  Pfad zu einer Netrc-Datei (ersetzt FRITZ_USER/FRITZ_PASS)
-#                Format:  machine <host>  login <user>  password <pass>
+#   Existiert ~/.fritz-netrc, wird sie automatisch verwendet — ganz ohne
+#   Umgebungsvariable. FRITZ_NETRC setzt einen abweichenden Pfad/Dateinamen
+#   und hat Vorrang vor der Auto-Erkennung. FRITZ_USER/FRITZ_PASS gelten
+#   nur, wenn keine Netrc-Datei gefunden wird.
+#   Format:  machine <host>  login <user>  password <pass>
 #
 # SMS-Versand ist bewusst NICHT Teil dieses Skripts — dafuer gibt es
 # das separate Skript fritz-sms.sh, z. B.:
@@ -57,6 +60,16 @@ FRITZ_HOST="${FRITZ_HOST:-fritz.box}"
 FRITZ_USER="${FRITZ_USER:-}"
 FRITZ_PASS="${FRITZ_PASS:-}"
 FRITZ_NETRC="${FRITZ_NETRC:-}"
+
+# Netrc-Auto-Erkennung: Existiert ~/.fritz-netrc, wird diese Datei
+# automatisch fuer die Authentifizierung verwendet — FRITZ_NETRC muss
+# dafuer nicht gesetzt sein. Eine explizit gesetzte Variable FRITZ_NETRC
+# hat Vorrang (abweichender Dateiname/Pfad). FRITZ_USER/FRITZ_PASS
+# bleiben der Fallback, wenn keine Netrc-Datei gefunden wird.
+if [ -z "$FRITZ_NETRC" ] && [ -n "${HOME:-}" ] && [ -f "$HOME/.fritz-netrc" ]; then
+    FRITZ_NETRC="$HOME/.fritz-netrc"
+    echo "Info: ~/.fritz-netrc automatisch verwendet (FRITZ_NETRC ueberschreibt den Pfad)." >&2
+fi
 
 BASE_URL="http://${FRITZ_HOST}:49000"
 HOSTFILTER_URL="${BASE_URL}/upnp/control/x_hostfilter"
@@ -155,7 +168,7 @@ soap_call() {
             echo "Fehler: HTTP 401 — Authentifizierung abgelehnt." >&2
             echo "Bitte pruefen:" >&2
             if [ -n "$FRITZ_NETRC" ]; then
-                echo "  a) Ist die Netrc-Datei korrekt? (FRITZ_NETRC=$FRITZ_NETRC)" >&2
+                echo "  a) Ist die Netrc-Datei korrekt? (verwendet: $FRITZ_NETRC)" >&2
                 echo "     Format: machine <host> login <user> password <pass>" >&2
             else
                 echo "  a) Sind FRITZ_USER und FRITZ_PASS als Umgebungsvariablen gesetzt?" >&2
@@ -306,9 +319,11 @@ Ohne Argumente wird diese Syntax-Beschreibung ausgegeben.
 Umgebungsvariablen:
   FRITZ_HOST   (Default: fritz.box)
   FRITZ_USER   Benutzername mit App-Rechten
-  FRITZ_PASS   Passwort (alternativ: FRITZ_NETRC verwenden)
+  FRITZ_PASS   Passwort (alternativ: Netrc-Datei verwenden)
   FRITZ_NETRC  Pfad zu Netrc-Datei (Alternative zu FRITZ_USER/FRITZ_PASS)
                Format: machine <host> login <user> password <pass>
+               Ohne diese Variable wird ~/.fritz-netrc automatisch
+               verwendet, sobald die Datei existiert.
 
 SMS-Versand: separates Skript fritz-sms.sh, z. B.
   bash fritz-ticket.sh 1 | bash fritz-sms.sh '+49151…' --
@@ -376,8 +391,10 @@ if [ "$MODE" != "whoami" ]; then
         echo "Fehler: Authentifizierung nicht konfiguriert." >&2
         echo "  Entweder FRITZ_USER und FRITZ_PASS setzen:" >&2
         echo "    FRITZ_USER=name FRITZ_PASS='passwort' bash fritz-ticket.sh 1" >&2
-        echo "  oder eine Netrc-Datei verwenden:" >&2
-        echo "    FRITZ_NETRC=~/.fritz-netrc bash fritz-ticket.sh 1" >&2
+        echo "  oder eine Netrc-Datei anlegen — ~/.fritz-netrc wird automatisch" >&2
+        echo "  verwendet, sobald die Datei existiert:" >&2
+        echo "    machine fritz.box / login <user> / password <pass>" >&2
+        echo "  Abweichender Dateiname/Pfad: FRITZ_NETRC=<pfad> setzen." >&2
         exit 1
     fi
 fi

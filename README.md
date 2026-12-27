@@ -64,7 +64,7 @@ bleiben gültig) · `1` = Fehler oder keine Tickets erhalten.
 | `FRITZ_HOST` | optional | Hostname/IP der FRITZ!Box, Default: `fritz.box` |
 | `FRITZ_USER` | Pflicht* | Benutzername mit App-Rechten |
 | `FRITZ_PASS` | Pflicht* | Passwort |
-| `FRITZ_NETRC` | optional | Pfad zu Netrc-Datei — Alternative zu `FRITZ_USER`/`FRITZ_PASS` |
+| `FRITZ_NETRC` | optional | Pfad zu Netrc-Datei — überschreibt die Auto-Erkennung von `~/.fritz-netrc` |
 
 \* Entweder `FRITZ_USER`+`FRITZ_PASS` **oder** `FRITZ_NETRC` muessen gesetzt sein.
 
@@ -79,12 +79,24 @@ login meinbenutzer
 password geheim
 ```
 
-Dann reicht:
+Liegt die Datei unter `~/.fritz-netrc`, wird sie **automatisch verwendet**,
+sobald sie existiert — ganz ohne Umgebungsvariable:
 
 ```bash
-export FRITZ_NETRC=~/.fritz-netrc
 bash fritz-ticket.sh 1
 ```
+
+Für einen abweichenden Dateinamen oder Pfad setzt man `FRITZ_NETRC`
+(dieses hat Vorrang vor der Auto-Erkennung):
+
+```bash
+export FRITZ_NETRC=~/.meine-netrc
+bash fritz-ticket.sh 1
+```
+
+**Reihenfolge der Authentifizierung:** `FRITZ_NETRC` (explizit gesetzt) →
+`~/.fritz-netrc` (automatisch, falls die Datei existiert) →
+`FRITZ_USER`/`FRITZ_PASS` (Fallback).
 
 Die Datei sollte nur fuer den eigenen Benutzer lesbar sein: `chmod 600 ~/.fritz-netrc`.
 
@@ -164,8 +176,9 @@ Rufnummer.
 
 **Anzahl-Modus:** Holt die Tickets selbst über `fritz-ticket.sh` (im
 gleichen Verzeichnis) von der Box und sendet sie — ein einziger Befehl
-statt Pipe. Voraussetzung: `FRITZ_USER`/`FRITZ_PASS` (oder `FRITZ_NETRC`) in
-der Umgebung.
+statt Pipe. Voraussetzung: `FRITZ_USER`/`FRITZ_PASS` oder eine Netrc-Datei
+(`~/.fritz-netrc` wird automatisch verwendet, `FRITZ_NETRC` für
+abweichende Pfade) in der Umgebung.
 
 **Es wird EINE gemeinsame SMS für alle Tickets versendet.** Bei einem
 einzelnen Ticket im klassischen Format („Dein FRITZ!Box-…-Ticket: 123456

@@ -9,7 +9,9 @@
 #
 # Benoetigt: bash, grep, termux-sms-send (Termux-Paket 'termux-api')
 # Fuer den Anzahl-Modus zusaetzlich: fritz-ticket.sh im gleichen Verzeichnis
-#   sowie FRITZ_USER / FRITZ_PASS (oder FRITZ_NETRC) in der Umgebung.
+#   sowie FRITZ_USER / FRITZ_PASS oder eine Netrc-Datei in der Umgebung
+#   (~/.fritz-netrc wird automatisch verwendet; FRITZ_NETRC fuer
+#   abweichende Dateinamen/Pfade).
 #
 # Aufruf:
 #   bash fritz-sms.sh <rufnummer> <ticketnummer>...   Nummern als Argumente
@@ -65,7 +67,9 @@ Argumente:
     <6-stellig>   Ticketnummer; weitere 6-stellige Argumente = weitere Tickets
     <zahl>        Anzahl (1-12): so viele Tickets per fritz-ticket.sh von der
                   Box holen und senden (braucht FRITZ_USER/FRITZ_PASS oder
-                  FRITZ_NETRC sowie fritz-ticket.sh im gleichen Verzeichnis)
+                  eine Netrc-Datei — ~/.fritz-netrc automatisch, FRITZ_NETRC
+                  fuer abweichende Pfade — sowie fritz-ticket.sh im gleichen
+                  Verzeichnis)
 
 Es wird EINE gemeinsame SMS versendet (bei mehreren Tickets mit Anzahl,
 Kurzformat: auch 12 Tickets passen in 160 Zeichen). Bei sehr vielen Nummern
