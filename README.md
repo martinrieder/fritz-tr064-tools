@@ -1,3 +1,4 @@
+successfully downloaded text file (SHA: ad593834fb30770e4854717383b18e92dd8edc8b)
 # fritz-ticket.sh & fritz-sms.sh
 
 > **Hinweis:** Alle Beispiele in dieser Datei verwenden fiktive Platzhalter
@@ -277,3 +278,7 @@ chmod +x fritz-ticket.sh fritz-sms.sh
   echte SMS auslösen).
 - Die Ticketnummer ist 45 Minuten Online-Zeit wert — stdout-Ausgabe nicht
   ungeprüft in Logs schreiben.
+
+## Lizenz
+
+[MIT](LICENSE) — Copyright (c) 2026 Martin Rieder
