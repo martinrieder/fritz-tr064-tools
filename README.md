@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: ad593834fb30770e4854717383b18e92dd8edc8b)
 # fritz-ticket.sh & fritz-sms.sh
 
 > **Hinweis:** Alle Beispiele in dieser Datei verwenden fiktive Platzhalter
