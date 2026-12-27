@@ -1,0 +1,15 @@
+# --- Credentials & secrets: NEVER commit these ---
+# Netrc files contain FRITZ!Box logins in plaintext
+.netrc
+netrc
+*-netrc
+*_netrc
+*.netrc
+.fritz-netrc
+# Environment files with credentials
+.env
+.env.*
+
+# --- Local working files (not part of the published code) ---
+prompt.txt
+*.bak
